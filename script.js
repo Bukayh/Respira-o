@@ -1,59 +1,98 @@
-// DATA QUE VOCÊS SE CONHECERAM
-const dataInicio = new Date(2025, 10, 17, 0, 0, 0);
+// Respiração guiada: fases em segundos e escala do círculo
+// Nota: os 'Segure' devem manter a escala da fase anterior (sem movimento)
+const phases = [
+	{ name: 'Inspire', secs: 4, scale: 1.25 },
+	{ name: 'Segure', secs: 4, scale: 1.25 },
+	{ name: 'Expire', secs: 6, scale: 0.8 },
+	{ name: 'Segure', secs: 4, scale: 0.8 }
+];
 
-// FUNÇÃO DO CONTADOR
-function atualizarContador() {
-    const agora = new Date();
-    let inicio = new Date(dataInicio);
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const phaseEl = document.getElementById('phase');
+const countdownEl = document.getElementById('countdown');
+const circle = document.getElementById('breathCircle');
 
-    let anos = agora.getFullYear() - inicio.getFullYear();
-    let meses = agora.getMonth() - inicio.getMonth();
-    let dias = agora.getDate() - inicio.getDate();
-    let horas = agora.getHours() - inicio.getHours();
-    let minutos = agora.getMinutes() - inicio.getMinutes();
-    let segundos = agora.getSeconds() - inicio.getSeconds();
+let running = false;
+let current = 0;
+let timeoutId = null;
+let intervalId = null;
+let timeLeft = 0;
 
-    // Ajustes negativos
-    if (segundos < 0) {
-        segundos += 60;
-        minutos--;
-    }
+function updateUIForPhase(p){
+	phaseEl.textContent = p.name;
+	countdownEl.textContent = timeLeft;
 
-    if (minutos < 0) {
-        minutos += 60;
-        horas--;
-    }
-
-    if (horas < 0) {
-        horas += 24;
-        dias--;
-    }
-
-    if (dias < 0) {
-        // pega quantidade de dias do mês anterior
-        const ultimoDiaMesAnterior = new Date(
-            agora.getFullYear(),
-            agora.getMonth(),
-            0
-        ).getDate();
-
-        dias += ultimoDiaMesAnterior;
-        meses--;
-    }
-
-    if (meses < 0) {
-        meses += 12;
-        anos--;
-    }
-
-    document.getElementById("anos").innerText = anos;
-    document.getElementById("meses").innerText = meses;
-    document.getElementById("dias").innerText = dias;
-    document.getElementById("horas").innerText = horas;
-    document.getElementById("minutos").innerText = minutos;
-    document.getElementById("segundos").innerText = segundos;
+	// Se for um "Segure" (hold), não animar a transformação — manter posição
+	const isHold = p.name.toLowerCase().includes('segur');
+	if(isHold){
+		circle.style.transition = 'transform 0s linear';
+		circle.style.transform = `scale(${p.scale})`;
+	} else {
+		circle.style.transition = `transform ${p.secs}s ease-in-out`;
+		// aplicar a transformação para iniciar a animação de in/expire
+		// usar setTimeout 0 para garantir que a transição acima foi aplicada
+		setTimeout(()=>{ circle.style.transform = `scale(${p.scale})`; }, 20);
+	}
 }
 
-// CHAMA O CONTADOR
-setInterval(atualizarContador, 1000);
-atualizarContador();
+function startBreathing(){
+	if(running) return;
+	running = true;
+	startBtn.hidden = true;
+	stopBtn.hidden = false;
+	current = 0;
+	runPhase(current);
+}
+
+function stopBreathing(){
+	running = false;
+	startBtn.hidden = false;
+	stopBtn.hidden = true;
+	clearTimers();
+	phaseEl.textContent = 'Pronto';
+	countdownEl.textContent = '0';
+	circle.style.transition = 'transform 0.5s ease-in-out';
+	circle.style.transform = 'scale(1)';
+}
+
+function clearTimers(){
+	if(timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+	if(intervalId) { clearInterval(intervalId); intervalId = null; }
+}
+
+function runPhase(index){
+	const p = phases[index];
+	timeLeft = p.secs;
+	updateUIForPhase(p);
+
+	// Atualiza o contador a cada segundo
+	intervalId = setInterval(()=>{
+		timeLeft = Math.max(0, timeLeft - 1);
+		countdownEl.textContent = timeLeft;
+	},1000);
+
+	// Ao fim da fase, passa para próxima
+	timeoutId = setTimeout(()=>{
+		clearTimers();
+		if(!running) return;
+		current = (index + 1) % phases.length;
+		runPhase(current);
+	}, p.secs * 1000);
+}
+
+startBtn.addEventListener('click', startBreathing);
+stopBtn.addEventListener('click', stopBreathing);
+
+// Teclas: espaço para iniciar/parar
+document.addEventListener('keydown', (e)=>{
+	if(e.code === 'Space'){
+		e.preventDefault();
+		running ? stopBreathing() : startBreathing();
+	}
+});
+
+// To be safe, stop timers when leaving the page
+window.addEventListener('beforeunload', ()=>{
+	clearTimers();
+});

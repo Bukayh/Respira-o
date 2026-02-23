@@ -1,46 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nosso Tempo ❤️</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<title>Respiração Guiada</title>
+		<link rel="stylesheet" href="style.css">
+	</head>
+	<body>
+		<main class="app">
+			<h1>Respiração Guiada</h1>
 
-<div class="container">
-    <h1>Nosso tempo juntos</h1>
-    <p>Desde <strong>o dia que nos conhecemos</strong>:</p>
+			<div class="breath-area">
+				<div id="breathCircle" class="circle" aria-hidden="true"></div>
+				<div class="info">
+					<div id="phase" class="phase">Pronto</div>
+					<div id="countdown" class="countdown">0</div>
+				</div>
+			</div>
 
-    <!-- CRONÔMETRO -->
-<div id="contador">
-    <div><span id="anos">0</span><small>Anos</small></div>
-    <div><span id="meses">0</span><small>Meses</small></div>
-    <div><span id="dias">0</span><small>Dias</small></div>
-    <div><span id="horas">0</span><small>Horas</small></div>
-    <div><span id="minutos">0</span><small>Minutos</small></div>
-    <div><span id="segundos">0</span><small>Segundos</small></div>
-</div>
+			<div class="controls">
+				<button id="startBtn" class="btn">Iniciar</button>
+				<button id="stopBtn" class="btn btn-secondary" hidden>Parar</button>
+			</div>
 
+			<p class="hint">Siga o círculo: inspire ao expandir, segure, expire ao contrair.</p>
+		</main>
 
-    <!-- TEXTO EMBAIXO -->
-    <div class="mensagem">
-        Amor, eu te amo demais. Você está presente na minha mente o tempo todo.
-        Em tudo o que faço, você está lá. Você é muito importante pra mim.
-        Você deixa tudo mais leve, mais bonito, mais completo.
-        A cada dia que passa, eu te quero mais, eu te amo mais.
-        Faria qualquer coisa por você. O tempo ao seu lado pode parecer pouco para alguns,
-        mas pra mim não é.
-        Parece que te conheço há muito mais tempo, é impressionante.
-        Desde o primeiro dia em que conversamos, eu já te queria.
-        Tenho urgência de viver uma vida com você.
-        Quero te assumir, te escolher todos os dias.
-        Você é a única que quero,
-        a única que desejo.
-        Você se tornou meu mundo.
-    </div>
-</div>
-
-<script src="script.js"></script>
-</body>
+		<script src="script.js"></script>
+	</body>
 </html>
